@@ -1,144 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b2b">
-<title>BLITZ — Arcade Football</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>BLITZ — 16-Bit Football</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#101b2b;--panel:#192b40;--cream:#f7f0d8;--lime:#c7f36b;--orange:#ff9d45;--muted:#9eb0bd}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;user-select:none}
-body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 20%,#243b51 0%,#101b2b 70%)}
-#app{width:min(100vw,1100px);height:min(100dvh,720px);display:flex;flex-direction:column;padding:clamp(8px,2vw,18px);gap:10px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
-.brand{font-weight:1000;letter-spacing:.14em;font-size:clamp(20px,4vw,30px);color:var(--lime);text-shadow:3px 3px 0 #42602f}
-.brand span{color:var(--cream);font-size:.42em;letter-spacing:.18em;display:block;text-shadow:none;margin-top:-3px}
-.pill{background:#20354a;border:1px solid #39536a;border-radius:9px;padding:7px 11px;font-weight:850;font-variant-numeric:tabular-nums;font-size:clamp(12px,2.3vw,16px)}
-#hud{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-#fieldWrap{position:relative;flex:1;min-height:0;border:4px solid #d9d2b9;border-radius:14px;overflow:hidden;background:#286b43;box-shadow:0 12px 35px #0007}
-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#091321bd;padding:16px}
-.panel{width:min(440px,100%);text-align:center;background:linear-gradient(160deg,#263e54,#142438);border:2px solid #587084;border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 30px #0008}
-.logo{font-size:clamp(48px,12vw,82px);font-weight:1000;letter-spacing:.07em;line-height:.95;color:var(--lime);text-shadow:5px 5px 0 #54743a,8px 8px 0 #0a1723}
-.kicker{color:var(--orange);font-weight:900;letter-spacing:.2em;font-size:12px;margin:13px 0}
-.panel p{color:#d4dfdf;line-height:1.5;font-size:14px}
-button{border:0;border-radius:10px;font:900 15px system-ui;letter-spacing:.06em;padding:13px 18px;background:var(--lime);color:#14202c;box-shadow:0 4px 0 #719b39;cursor:pointer}
-button:active{transform:translateY(2px);box-shadow:0 2px 0 #719b39}
-#startBtn{width:100%;margin-top:10px;font-size:17px;padding:16px}
-#controls{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:104px}
-.controlGroup{display:flex;gap:8px;align-items:center}
-.ctrl{width:clamp(62px,14vw,88px);height:clamp(62px,14vw,88px);border-radius:16px;background:#20364b;border:2px solid #456176;color:var(--cream);box-shadow:0 5px 0 #0a1420;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5vw,30px);font-weight:1000;touch-action:none}
-.ctrl small{font-size:9px;display:block;letter-spacing:.08em;color:var(--muted)}
-.ctrl.action{background:#d5f47e;color:#172333;border-color:#eaffb9}
-.ctrl.throw{background:#ffad62;color:#2a1b12;border-color:#ffd0a0}
-.ctrl:active,.ctrl.active{transform:translateY(3px);box-shadow:0 2px 0 #0a1420}
-.help{color:var(--muted);font-size:11px;text-align:center;line-height:1.35}
-#message{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#101b2be8;border:1px solid #ffffff40;border-radius:9px;padding:8px 14px;font-weight:950;letter-spacing:.1em;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
-@media(max-height:570px){#app{gap:5px;padding:6px}.top{min-height:34px}#controls{min-height:72px}.ctrl{width:58px;height:58px}.pill{padding:4px 7px}#fieldWrap{border-width:3px}}
-@media(min-width:760px){#controls{min-height:86px}.help{font-size:12px}}
-</style>
-</head>
-<body>
-<div id="app">
- <header class="top"><div class="brand">BLITZ<span>ARCADE FOOTBALL</span></div><div id="hud">
-  <div class="pill">YOU <b id="score">0</b></div><div class="pill">CPU <b id="cpu">0</b></div><div class="pill" id="clock">2:00</div><div class="pill" id="down">1ST & 10</div>
- </div></header>
- <main id="fieldWrap"><canvas id="game" width="960" height="540"></canvas><div id="message"></div><div id="overlay"><div class="panel"><div class="logo">BLITZ</div><div class="kicker">OLD SCHOOL. ALL ACTION.</div><p>Take the field. Find your receiver, dodge the defense, and drive for the end zone before the clock hits zero.</p><p><b>MOVE</b> with the left controls · <b>PASS</b> to a receiver · <b>RUN</b> to scramble</p><button id="startBtn">KICK OFF</button></div></div></main>
- <footer id="controls">
-  <div class="controlGroup"><button class="ctrl" id="left">◀<small>LEFT</small></button><button class="ctrl" id="right">▶<small>RIGHT</small></button></div>
-  <div class="help">ARROWS / WASD TO MOVE<br>SPACE TO PASS · SHIFT TO SPRINT</div>
-  <div class="controlGroup"><button class="ctrl action" id="run">RUN<small>SCRAMBLE</small></button><button class="ctrl throw" id="pass">PASS<small>THROW</small></button></div>
- </footer>
-</div>
+:root{--navy:#101827;--panel:#1b263b;--panel2:#263752;--white:#f7f7ef;--gold:#ffd60a;--green:#2ec4b6;--red:#e63946;--muted:#aab7c7}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);color:var(--white);font-family:Arial,sans-serif;touch-action:manipulation;user-select:none}button{font-family:'Press Start 2P',monospace;cursor:pointer;border:3px solid var(--white);box-shadow:4px 4px 0 #070c14;padding:14px 12px;color:#101827;font-size:10px;line-height:1.5}button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #070c14}.gold{background:var(--gold)}.green{background:var(--green)}.red{background:var(--red);color:white}.blue{background:#6aa9e9}#app{height:100dvh;width:100%;max-width:1100px;margin:auto;padding:10px;display:flex;flex-direction:column;gap:8px}.screen{display:none;flex:1;min-height:0}.screen.active{display:flex}.pixel{font-family:'Press Start 2P',monospace;text-shadow:2px 2px 0 #000}.box{background:var(--panel);border:3px solid var(--white);box-shadow:5px 5px 0 #070c14;padding:12px}.eyebrow{font:8px 'Press Start 2P';color:var(--gold);line-height:1.8}.title{font:clamp(18px,4vw,28px) 'Press Start 2P';line-height:1.6;margin:6px 0;color:var(--gold);text-shadow:3px 3px 0 #7c5100}.muted{color:var(--muted);font-size:12px;line-height:1.6}.bar{height:8px;background:#0c1422;border:1px solid #fff;margin-top:6px}.bar i{display:block;height:100%;background:var(--green)}#titleScreen{position:relative;overflow:hidden;align-items:center;justify-content:center;text-align:center}#stadium{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#titleContent{position:relative;z-index:1;width:min(500px,94%);padding:22px 16px;background:#101827df;border:4px solid white;box-shadow:8px 8px 0 #050a12}#titleContent .title{font-size:clamp(22px,6vw,42px);color:var(--gold);text-shadow:3px 3px #fff,6px 6px #7c5100}#titleContent p{font:8px/2 'Press Start 2P';color:#dbe4ee;margin:14px 0 20px}#titleButtons{display:grid;gap:10px}#titleButtons button:first-child{font-size:12px;padding:18px;animation:pulse 1.8s infinite}@keyframes pulse{50%{filter:brightness(1.25);transform:scale(1.02)}}#career{flex-direction:column;gap:8px;overflow:auto;padding:3px 5px 8px}#status{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:5px}.stat{padding:9px 6px;text-align:center;min-width:0}.stat b{display:block;font:9px 'Press Start 2P';color:var(--gold);margin-top:8px;white-space:nowrap}.stat span{font:7px 'Press Start 2P';color:#c4d0df;line-height:1.7}.hubgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-height:0}.hubcol{display:flex;flex-direction:column;gap:9px}.tile{width:100%;text-align:left;background:var(--panel2);color:white;min-height:86px}.tile strong{display:block;color:var(--gold);font:10px 'Press Start 2P';margin-bottom:10px}.tile small{font-size:11px;color:#d1dbe7;line-height:1.5}.stars{color:var(--gold);letter-spacing:2px;font-size:14px}.match{flex:1;display:flex;flex-direction:column;justify-content:space-between}.match h2{font:clamp(12px,2.8vw,17px) 'Press Start 2P';line-height:1.8;color:var(--gold)}#playGame{width:100%;padding:18px 8px;font-size:12px}.weather{font-size:30px}.hubfoot{display:flex;justify-content:space-between;align-items:center;font:7px 'Press Start 2P';color:var(--muted)}#gameScreen{flex-direction:column;gap:6px}#scoreboard{display:grid;grid-template-columns:1fr auto 1fr auto;gap:5px;align-items:center;background:var(--panel);border:3px solid white;box-shadow:3px 3px #050a12;padding:7px 8px;font:8px 'Press Start 2P';text-align:center}#scoreboard .team{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#scoreboard b{font-size:14px;color:var(--gold)}.swatch{width:10px;height:10px;display:inline-block;border:1px solid white}.gameMeta{grid-column:1/-1;display:flex;justify-content:center;gap:14px;color:#e2eaf2;font-size:7px;padding-top:5px;border-top:1px solid #526078}.hudActions{display:flex;gap:5px;justify-content:flex-end}.hudActions button{font-size:7px;padding:8px}.fieldWrap{position:relative;flex:1;min-height:0;border:3px solid white;box-shadow:4px 4px #050a12;overflow:hidden;background:#287447}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}#banner{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font:clamp(13px,3vw,22px) 'Press Start 2P';color:var(--gold);text-shadow:3px 3px #000,-2px -2px #000;text-align:center;pointer-events:none;white-space:nowrap}#controls{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:70px}#controls button{font-size:9px;min-width:58px;min-height:54px;padding:8px}.controlgroup{display:flex;gap:6px}.help{font:7px/1.8 'Press Start 2P';color:var(--muted);text-align:center}#modal{position:fixed;inset:0;z-index:10;background:#050a12d9;display:none;align-items:center;justify-content:center;padding:14px}#modal.show{display:flex}.modalbox{width:min(520px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border:4px solid white;box-shadow:7px 7px #050a12;padding:16px}.modalbox h2{font:14px/1.8 'Press Start 2P';color:var(--gold);margin:0 0 14px}.modalbox p,.modalbox li{font-size:12px;line-height:1.7;color:#dbe4ee}.modalbox button{margin-top:10px;width:100%}.rosterrow{display:flex;justify-content:space-between;border-bottom:1px solid #536078;padding:10px 0;font-size:11px}.rosterrow b{color:var(--gold)}.upgrade{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #536078;font-size:10px}.upgrade button{width:auto;margin:0;padding:8px;font-size:7px}.summarygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:8px}.summarygrid div{background:#263752;padding:9px 3px}.summarygrid b{display:block;color:var(--gold);font:10px 'Press Start 2P';margin-bottom:8px}@media(max-width:600px){#app{padding:7px;gap:6px}#status{grid-template-columns:repeat(5,1fr)}.stat{padding:7px 2px}.stat span{font-size:6px}.stat b{font-size:7px}.hubgrid{gap:6px}.hubcol{gap:6px}.box{padding:9px}.tile{min-height:76px;padding:9px}.tile strong{font-size:8px}.tile small{font-size:10px}#scoreboard{font-size:7px;padding:6px 3px;gap:3px}.gameMeta{gap:8px;font-size:6px}#controls{min-height:62px}.help{font-size:6px}}@media(max-height:650px){#app{padding:5px;gap:5px}.stat{padding:5px 2px}.tile{min-height:65px}.box{padding:7px}#controls{min-height:55px}#controls button{min-height:45px}}
+</style></head><body><div id="app">
+<section id="titleScreen" class="screen active"><canvas id="stadium"></canvas><div id="titleContent"><div class="eyebrow">THE PIXEL GRIDIRON PRESENTS</div><div class="title pixel">BLITZ<br>FOOTBALL</div><div class="eyebrow">16-BIT FOOTBALL LEAGUE</div><p>BUILD YOUR TEAM. OWN SUNDAY.</p><div id="titleButtons"><button class="gold" id="startCareer">START CAREER</button><button class="green" id="quickGame">QUICK GAME</button><button class="blue" id="soundToggle">SOUND: ON</button></div></div></section>
+<section id="career" class="screen"><div class="eyebrow">FRONT OFFICE / CAREER MODE</div><div id="status"><div class="box stat"><span>TEAM / RECORD</span><b id="teamRecord">CHICAGO 0-0</b></div><div class="box stat"><span>WEEK</span><b id="week">1</b></div><div class="box stat"><span>COACHING<br>CREDITS</span><b id="credits">15</b></div><div class="box stat"><span>FAN<br>APPROVAL</span><b id="fans">82%</b></div><div class="box stat"><span>TEAM<br>MORALE</span><b id="morale">76%</b></div></div>
+<div class="hubgrid"><div class="hubcol"><button class="tile" id="rosterBtn"><strong>▣ ROSTER</strong><small>QB ★★★★★ &nbsp; RB ★★★★☆<br>WR1 ★★★★☆ &nbsp; WR2 ★★★☆☆</small></button><button class="tile" id="officeBtn"><strong>▤ FRONT OFFICE</strong><small>Upgrade your stadium, training and rehab facilities.</small></button><button class="tile" id="standingsBtn"><strong>▥ STANDINGS</strong><small>League table · division race</small></button></div><div class="hubcol"><div class="box match"><div><div class="eyebrow">NEXT MATCHUP · WEEK <span id="matchWeek">1</span></div><h2 id="opponent">CHICAGO<br>VS. DALLAS</h2><div class="muted">OPPONENT OFFENSE<br><span class="stars">★★★★☆</span></div><div class="muted" style="margin-top:8px">OPPONENT DEFENSE<br><span class="stars">★★★☆☆</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="weather" id="weatherIcon">☀️</span><span class="muted" id="weatherText">CLEAR · 72°F</span></div></div><button class="green" id="playGame">▶ PLAY GAME</button></div></div></div><div class="hubfoot"><span>BLITZ LEAGUE</span><span>SEASON 01 · 16 WEEKS</span></div></section>
+<section id="gameScreen" class="screen"><div id="scoreboard"><div class="team"><i class="swatch" style="background:#e63946"></i>CHI <b id="homeScore">0</b></div><div>VS</div><div class="team"><i class="swatch" style="background:#5c8fd6"></i>DAL <b id="awayScore">0</b></div><div class="hudActions"><button class="blue" id="audible">♫</button><button class="red" id="pause">Ⅱ</button></div><div class="gameMeta"><span id="quarter">Q1</span><span id="gameClock">2:00</span><span id="downText">1ST & 10</span><span id="fieldPos">OWN 25</span><span id="audibleCount">AUD 2</span></div></div><div class="fieldWrap"><canvas id="game" width="960" height="540"></canvas><div id="banner"></div></div><footer id="controls"><div class="controlgroup"><button class="blue" id="left">◀</button><button class="blue" id="right">▶</button></div><div class="help">MOVE / DODGE<br>PASS TO THROW</div><div class="controlgroup"><button class="green" id="run">RUN</button><button class="gold" id="pass">PASS</button></div></footer></section>
+</div><div id="modal"><div class="modalbox" id="modalContent"></div></div>
 <script>
-(()=>{
-"use strict";
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay");
-const $=id=>document.getElementById(id);
-const W=960,H=540,field={left:0,right:960,top:0,bottom:540};
-let state="menu",last=0,clock=120,score=0,cpu=0,down=1,toGo=10,driveStart=120,ball=null,players=[],camera=0,playTime=0,noticeTimer=0,shake=0,flash=0;
-let keys={},touch={left:false,right:false,run:false},playNumber=0,possessions=0,gameOver=false;
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function player(x,y,team,role){return{x,y,vx:0,vy:0,team,role,r:role==="qb"?13:role==="wr"?11:12,speed:role==="def"?105:role==="wr"?120:role==="qb"?100:90,route:rand(-1,1),targetX:x+rand(100,250),targetY:y+rand(-65,65),anim:0,hasBall:false};}
-function newPlay(){players=[];ball=null;playTime=0;camera=0;const qb=player(165,270,"home","qb");qb.hasBall=true;players.push(qb);
- for(let i=0;i<3;i++){let r=player(210,155+i*110,"home","wr");r.targetX=650+rand(-70,100);r.targetY=r.y+rand(-50,50);players.push(r);}
- for(let i=0;i<5;i++){let d=player(420+rand(-30,160),90+i*78,"away","def");d.speed=rand(76,104);players.push(d);}
- for(let i=0;i<3;i++){let d=player(300+rand(-30,80),150+i*120,"away","def");d.speed=rand(70,95);players.push(d);}
- state="play";updateHud();}
-function updateHud(){$("score").textContent=score;$("cpu").textContent=cpu;$("clock").textContent=Math.floor(clock/60)+":"+String(Math.ceil(clock%60)).padStart(2,"0");$("down").textContent=down+(down===1?"ST":down===2?"ND":down===3?"RD":"TH")+" & "+toGo;}
-function showMessage(t){const el=$("message");el.textContent=t;el.style.opacity=1;noticeTimer=1.5;}
-function endPlay(msg){showMessage(msg);state="result";setTimeout(()=>{if(state==="result"){if(clock<=0){finishGame();return;}newPlay();}},1100);}
-function finishGame(){state="over";overlay.style.display="flex";overlay.innerHTML='<div class="panel"><div class="logo">FINAL</div><div class="kicker">BLITZ ARCADE FOOTBALL</div><h2>'+score+' — '+cpu+'</h2><p>'+(score>cpu?"YOU OWN THE GRIDIRON.":score<cpu?"THE CPU TAKES THIS ONE.":"A HARD-FOUGHT TIE.")+'</p><button id="startBtn">PLAY AGAIN</button></div>'; $("startBtn").onclick=resetGame;}
-function resetGame(){score=0;cpu=0;clock=120;down=1;toGo=10;possessions=0;overlay.style.display="none";newPlay();}
-function drawField(){
- ctx.fillStyle="#287447";ctx.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=120){ctx.fillStyle=(x/120)%2?"#2c7d4d":"#267044";ctx.fillRect(x,0,120,H);}
- ctx.fillStyle="#e8e5ca";ctx.fillRect(0,40,W,5);ctx.fillRect(0,H-45,W,5);
- ctx.strokeStyle="#e8e5ca";ctx.lineWidth=3;
- for(let x=20;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,45);ctx.lineTo(x,H-45);ctx.stroke();}
- ctx.lineWidth=1.5;for(let x=20;x<W;x+=10){for(let y of [0,1]){ctx.beginPath();ctx.moveTo(x, y?H-45:45);ctx.lineTo(x,y?H-35:55);ctx.stroke();}}
- ctx.fillStyle="#f5efd5";ctx.font="bold 24px monospace";ctx.textAlign="center";
- for(let x=100;x<W;x+=160){ctx.fillText(String(Math.round((x-20)/8)),x,78);ctx.fillText(String(Math.round((x-20)/8)),x,H-55);}
- ctx.fillStyle="#d8e4d0";ctx.font="bold 12px monospace";ctx.fillText("BLITZ FIELD",W/2,27);
-}
-function drawPlayer(p){
- const x=p.x-camera,y=p.y;if(x<-40||x>W+40)return;
- const home=p.team==="home",shirt=home?"#f3a34d":"#dce5e8",pants=home?"#273b65":"#a33e43",skin="#d69a6a";
- ctx.save();ctx.translate(x,y);if(p.vx<0)ctx.scale(-1,1);
- // pixel shadow
- ctx.fillStyle="#10291c88";ctx.fillRect(-12,12,27,6);
- // legs
- ctx.fillStyle="#f0d7b2";ctx.fillRect(-8,5,5,12);ctx.fillRect(3,5,5,12);
- ctx.fillStyle=pants;ctx.fillRect(-10,0,20,9);
- // jersey and arms
- ctx.fillStyle=shirt;ctx.fillRect(-10,-13,20,15);ctx.fillRect(-15,-11,6,12);ctx.fillRect(9,-11,6,12);
- ctx.fillStyle=home?"#9b4c28":"#455767";ctx.fillRect(-8,-10,16,3);
- // helmet
- ctx.fillStyle=home?"#e9e4d2":"#344c63";ctx.fillRect(-12,-25,23,14);ctx.fillStyle=home?"#b95b34":"#9daeb6";ctx.fillRect(-10,-27,17,5);
- ctx.fillStyle="#172330";ctx.fillRect(4,-20,9,3);ctx.fillRect(10,-18,3,5);
- ctx.fillStyle="#f5e8c8";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(p.role==="qb"?"8":p.role==="wr"?"1":"",0,-4);
- if(p.hasBall){ctx.fillStyle="#a85c2b";ctx.fillRect(12,-12,10,5);ctx.fillStyle="#f1dfb5";ctx.fillRect(15,-12,1,5);}
- ctx.restore();
-}
-function drawBall(){if(!ball)return;ctx.save();ctx.translate(ball.x-camera,ball.y);ctx.rotate(ball.spin||0);ctx.fillStyle="#a95e2d";ctx.beginPath();ctx.ellipse(0,0,10,5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f1dfb5";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-4);ctx.lineTo(3,4);ctx.stroke();ctx.restore();}
-function render(){
- ctx.clearRect(0,0,W,H);drawField();
- // line of scrimmage
- if(state==="play"){ctx.strokeStyle="#65c9ff";ctx.setLineDash([9,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(180-camera,45);ctx.lineTo(180-camera,H-45);ctx.stroke();ctx.setLineDash([]);}
- players.forEach(drawPlayer);drawBall();
- if(state==="play"){ctx.fillStyle="#fff4d6";ctx.font="bold 14px monospace";ctx.textAlign="left";ctx.fillText("DRIVE "+(possessions+1),22,22);}
- if(state==="menu"||state==="over"){ctx.fillStyle="#ffffff10";ctx.fillRect(0,0,W,H);}
-}
-function move(dt){
- if(state!=="play")return;playTime+=dt;clock=Math.max(0,clock-dt);if(clock===0){finishGame();return;}
- const qb=players[0];const left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right,sprint=keys.Shift||touch.run;
- let move=(right?1:0)-(left?1:0);let speed=qb.speed*(sprint?1.45:1);qb.vx=move*speed;qb.x=clamp(qb.x+qb.vx*dt,45,2500);qb.y=clamp(qb.y+((keys.ArrowDown||keys.s)?1:0)-((keys.ArrowUp||keys.w)?1:0),75,H-75);
- // Receivers advance and drift into lanes
- players.filter(p=>p.role==="wr").forEach((p,i)=>{p.x+=p.speed*dt;p.y+=Math.sin(playTime*1.8+i)*18*dt;p.x=Math.min(p.x,1800);});
- // Defenders pursue the quarterback or ball carrier
- const carrier=ball?null:qb;
- players.filter(p=>p.team==="away").forEach(d=>{let target=carrier||qb;let dx=target.x-d.x,dy=target.y-d.y,dist=Math.hypot(dx,dy)||1;d.x+=dx/dist*d.speed*dt;d.y+=dy/dist*d.speed*.75*dt;});
- if(ball){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=130*dt;ball.spin+=dt*8;
-  const receiver=players.filter(p=>p.role==="wr").find(p=>Math.hypot(p.x-ball.x,p.y-ball.y)<23);
-  if(receiver&&ball.y>40&&ball.y<H-40){receiver.hasBall=true;ball=null;showMessage("CAUGHT!");}
-  else if(ball.y>H-42||ball.y<42||ball.x>2600){ball=null;endPlay("INCOMPLETE!");}
- }
- if(!ball){const defender=players.filter(p=>p.team==="away").find(d=>Math.hypot(d.x-qb.x,d.y-qb.y)<22);if(defender){let yards=Math.max(0,Math.floor((qb.x-180)/8));if(yards>=100){score+=7;showMessage("TOUCHDOWN!");}else{down++;toGo=Math.max(1,toGo-yards);showMessage("TACKLED!");}possessions++;if(down>4){cpu+=3;showMessage("TURNOVER ON DOWNS");}if(yards>=100){score+=0;}updateHud();endPlay(yards>=100?"TOUCHDOWN!":down>4?"TURNOVER!":"TACKLED!");}}
- camera=clamp(qb.x-260,0,Math.max(0,2500-W));if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$("message").style.opacity=0;}updateHud();
-}
-function throwBall(){if(state!=="play"||ball)return;const qb=players[0];qb.hasBall=false;let receivers=players.filter(p=>p.role==="wr");let target=receivers.reduce((a,b)=>Math.hypot(a.x-qb.x,a.y-qb.y)<Math.hypot(b.x-qb.x,b.y-qb.y)?a:b);let dx=target.x-qb.x,dy=target.y-qb.y,dist=Math.hypot(dx,dy)||1;ball={x:qb.x+12,y:qb.y-10,vx:dx/dist*390,vy:dy/dist*390-35,spin:0};showMessage("AIR IT OUT!");}
-function run(){if(state!=="play"||ball)return;touch.run=true;setTimeout(()=>touch.run=false,450);showMessage("QB KEEP!");}
-function tick(t){let dt=Math.min(.035,(t-last)/1000||0);last=t;move(dt);render();requestAnimationFrame(tick);}
-document.addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.code==="Space")throwBall();});
-document.addEventListener("keyup",e=>keys[e.key]=false);
-function bindHold(id,key){let el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();touch[key]=true;el.classList.add("active");});["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{touch[key]=false;el.classList.remove("active");}));}
-bindHold("left","left");bindHold("right","right");bindHold("run","run");
-$("pass").addEventListener("pointerdown",e=>{e.preventDefault();throwBall();});
-$("startBtn").onclick=resetGame;
-let swipeStart=null;canvas.addEventListener("pointerdown",e=>{swipeStart={x:e.clientX,y:e.clientY};});canvas.addEventListener("pointerup",e=>{if(!swipeStart)return;let dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;if(Math.hypot(dx,dy)>35){if(dx>0)touch.right=true;else touch.left=true;setTimeout(()=>{touch.right=touch.left=false;},250);if(dy< -35)throwBall();}swipeStart=null;});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)keys={};});
-updateHud();render();requestAnimationFrame(tick);
+(()=>{'use strict';
+const $=id=>document.getElementById(id),screens=['titleScreen','career','gameScreen'];let career={week:1,wins:0,losses:0,cc:15,fans:82,morale:76,stadium:1,training:1,rehab:1},sound=true,quick=false,clock=120,score=0,cpu=0,quarter=1,down=1,toGo=10,fieldYard=25,audibles=2,state='menu',keys={},touch={left:false,right:false,run:false},players=[],ball=null,last=0,elapsed=0,bannerTimer=0,passing=0,passYards=0,rushYards=0,gameStats={pass:0,rush:0},lastBanner='';
+const canvas=$('game'),ctx=canvas.getContext('2d'),stadium=$('stadium'),sctx=stadium.getContext('2d'),W=960,H=540;ctx.imageSmoothingEnabled=false;sctx.imageSmoothingEnabled=false;
+const opponents=['DALLAS','GREEN BAY','NEW YORK','MIAMI','SEATTLE','DENVER','BOSTON','DETROIT'];const weather=[['☀️','CLEAR · 72°F'],['🌧️','RAIN · 58°F'],['❄️','SNOW · 28°F']];
+function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
+function modal(title,html,buttons){$('modalContent').innerHTML='<h2>'+title+'</h2>'+html+(buttons||'')+'<button class="blue" id="closeModal">BACK</button>';$('modal').classList.add('show');$('closeModal').onclick=()=>$('modal').classList.remove('show');}
+function updateCareer(){ $('teamRecord').textContent='CHICAGO '+career.wins+'-'+career.losses;$('week').textContent=career.week;$('matchWeek').textContent=career.week;$('credits').textContent=career.cc;$('fans').textContent=career.fans+'%';$('morale').textContent=career.morale+'%';$('opponent').innerHTML='CHICAGO<br>VS. '+opponents[(career.week-1)%opponents.length];let w=weather[(career.week-1)%3];$('weatherIcon').textContent=w[0];$('weatherText').textContent=w[1];}
+function enterCareer(){quick=false;updateCareer();show('career');}
+function openRoster(){modal('TEAM ROSTER','<div class="rosterrow"><span>QB · JACK HARRIS</span><b>★★★★★</b></div><div class="rosterrow"><span>RB · MARCUS REED</span><b>★★★★☆</b></div><div class="rosterrow"><span>WR1 · TYLER KING</span><b>★★★★☆</b></div><div class="rosterrow"><span>WR2 · ELI CARTER</span><b>★★★☆☆</b></div><p>Star ratings represent your current player quality.</p>');}
+function openOffice(){let html='';[['stadium','STADIUM',career.stadium],['training','TRAINING',career.training],['rehab','REHAB',career.rehab]].forEach(([k,n,v])=>html+='<div class="upgrade"><span>'+n+' · LVL '+v+'<br><small>Cost: '+(10*v)+' CC</small></span><button class="gold" data-up="'+k+'">UPGRADE</button></div>');modal('FRONT OFFICE',html);document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{let k=b.dataset.up,cost=10*career[k];if(career.cc<cost){b.textContent='NEED CC';return;}career.cc-=cost;career[k]++;career.morale=Math.min(99,career.morale+2);updateCareer();openOffice();});}
+function openStandings(){modal('DIVISION STANDINGS','<div class="rosterrow"><b>1 · CHICAGO</b><span>'+career.wins+'-'+career.losses+'</span></div><div class="rosterrow"><span>2 · DALLAS</span><span>3-1</span></div><div class="rosterrow"><span>3 · GREEN BAY</span><span>2-2</span></div><div class="rosterrow"><span>4 · DETROIT</span><span>1-3</span></div>');}
+function beginGame(isQuick){quick=!!isQuick;score=0;cpu=0;quarter=1;clock=120;down=1;toGo=10;fieldYard=25;audibles=2;elapsed=0;gameStats={pass:0,rush:0};$('homeScore').textContent=score;$('awayScore').textContent=cpu;show('gameScreen');newPlay();updateHud();}
+function player(x,y,team,role){return{x,y,team,role,speed:role==='def'?92:role==='wr'?118:98,vx:0,hasBall:false};}
+function newPlay(){players=[player(160,270,'home','qb'),player(220,150,'home','wr'),player(220,390,'home','wr')];players[0].hasBall=true;for(let i=0;i<7;i++)players.push(player(410+(i%3)*45,100+Math.floor(i/3)*100,'away','def'));ball=null;state='play';}
+function updateHud(){let suffix=down===1?'ST':down===2?'ND':down===3?'RD':'TH';$('homeScore').textContent=score;$('awayScore').textContent=cpu;$('quarter').textContent='Q'+quarter;$('gameClock').textContent=Math.floor(clock/60)+':'+String(Math.ceil(clock%60)%60).padStart(2,'0');$('downText').textContent=suffix+' & '+toGo;$('fieldPos').textContent=(fieldYard<50?'OWN ':'OPP ')+Math.abs(fieldYard<50?fieldYard:100-fieldYard);$('audibleCount').textContent='AUD '+audibles;$('audible').disabled=audibles<=0;}
+function announce(t){$('banner').textContent=t;bannerTimer=1.25;lastBanner=t;}
+function nextDown(yards){if(yards>=toGo){down=1;toGo=10;announce('FIRST DOWN!');}else{down++;toGo=Math.max(1,toGo-yards);if(down>4){announce('TURNOVER ON DOWNS!');cpu+=3;fieldYard=25;down=1;toGo=10;setTimeout(newPlay,1000);}}}
+function touchdown(){score+=7;announce('TOUCHDOWN!');fieldYard=25;down=1;toGo=10;setTimeout(newPlay,1100);}
+function finishQuarter(){if(quarter<4){quarter++;clock=120;down=1;toGo=10;fieldYard=25;newPlay();updateHud();}else finishGame();}
+function finishGame(){state='over';if(!quick){career.cc+=3;career.fans=Math.max(20,Math.min(99,career.fans+(score>=cpu?4:-3)));career.morale=Math.max(20,Math.min(99,career.morale+(score>=cpu?5:-5)));}let q='<div class="summarygrid"><div><b>Q1</b>'+Math.floor(score/4)+'</div><div><b>Q2</b>0</div><div><b>Q3</b>0</div><div><b>Q4</b>'+(score-Math.floor(score/4))+'</div></div><p><b>FINAL SCORE:</b> CHI '+score+' — DAL '+cpu+'</p><p>PASSING YARDS: '+gameStats.pass+'<br>RUSHING YARDS: '+gameStats.rush+'</p><p>COACHING CREDITS EARNED: '+(quick?'—':'+3 CC')+'</p><button class="green" id="continueCareer">'+(quick?'PLAY AGAIN':'CONTINUE CAREER')+'</button>';$('modalContent').innerHTML='<h2>FINAL WHISTLE</h2>'+q;$('modal').classList.add('show');$('continueCareer').onclick=()=>{$('modal').classList.remove('show');if(quick){show('titleScreen');}else{career.week++;if(score>=cpu)career.wins++;else career.losses++;updateCareer();show('career');}};}
+function drawField(){ctx.fillStyle='#267044';ctx.fillRect(0,0,W,H);for(let x=0;x<W;x+=120){ctx.fillStyle=x%240?'#2c7d4d':'#22683e';ctx.fillRect(x,0,120,H);}ctx.strokeStyle='#e9e6ce';ctx.lineWidth=3;for(let x=20;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,42);ctx.lineTo(x,H-20);ctx.stroke();}ctx.fillStyle='#f4eed6';ctx.font='bold 20px monospace';ctx.textAlign='center';for(let x=100;x<W;x+=160)ctx.fillText(String(Math.round(x/8)),x,70);ctx.strokeStyle='#65c9ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(180,40);ctx.lineTo(180,H-20);ctx.stroke();ctx.strokeStyle='#ffd60a';ctx.beginPath();ctx.moveTo(260,40);ctx.lineTo(260,H-20);ctx.stroke();}
+function drawPlayer(p){ctx.fillStyle=p.team==='home'?'#e63946':'#dce5e8';ctx.fillRect(p.x-10,p.y-17,20,24);ctx.fillStyle=p.team==='home'?'#243b62':'#a33e43';ctx.fillRect(p.x-9,p.y+7,8,13);ctx.fillRect(p.x+2,p.y+7,8,13);ctx.fillStyle='#f4d4a7';ctx.fillRect(p.x-12,p.y-28,23,12);ctx.fillStyle='#1b263b';ctx.fillRect(p.x+5,p.y-23,9,3);if(p.hasBall){ctx.fillStyle='#9f5527';ctx.fillRect(p.x+12,p.y-10,12,6);}}
+function renderGame(){ctx.clearRect(0,0,W,H);drawField();players.forEach(drawPlayer);if(ball){ctx.fillStyle='#9f5527';ctx.fillRect(ball.x,ball.y,13,7);}}
+function move(dt){if(state!=='play')return;elapsed+=dt;clock-=dt;if(clock<=0){clock=0;if(quarter<4){finishQuarter();return;}finishGame();return;}let qb=players[0],dir=(keys.ArrowRight||keys.d||touch.right?1:0)-(keys.ArrowLeft||keys.a||touch.left?1:0);if(!ball){qb.x=Math.max(60,Math.min(900,qb.x+dir*qb.speed*dt*(touch.run?1.35:1)));qb.y=Math.max(65,Math.min(475,qb.y+((keys.ArrowDown||keys.s)?100*dt:0)-((keys.ArrowUp||keys.w)?100*dt:0)));players.filter(p=>p.role==='wr').forEach((p,i)=>{p.x=Math.min(850,p.x+100*dt);p.y+=Math.sin(elapsed*2+i)*12*dt;});players.filter(p=>p.team==='away').forEach(d=>{let dx=qb.x-d.x,dy=qb.y-d.y,l=Math.hypot(dx,dy)||1;d.x+=dx/l*d.speed*dt;d.y+=dy/l*d.speed*dt;});let tackle=players.slice(3).some(d=>Math.hypot(d.x-qb.x,d.y-qb.y)<22);if(tackle){let y=Math.max(1,Math.floor((qb.x-160)/8));fieldYard+=y;gameStats.rush+=y;if(fieldYard>=100){touchdown();}else{nextDown(y);newPlay();} } }else{ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=130*dt;let rec=players.slice(1,3).find(p=>Math.hypot(p.x-ball.x,p.y-ball.y)<22);if(rec){ball=null;rec.hasBall=true;players[0].hasBall=false;announce('CAUGHT!');}else if(ball.y<35||ball.y>505||ball.x>960){ball=null;announce('INCOMPLETE!');down++;if(down>4){announce('INTERCEPTION!');cpu+=3;down=1;toGo=10;}newPlay();}}if(bannerTimer>0){bannerTimer-=dt;if(bannerTimer<=0)$('banner').textContent='';}updateHud();}
+function throwBall(){if(state!=='play'||ball)return;let qb=players[0],r=players[1];qb.hasBall=false;ball={x:qb.x+12,y:qb.y-10,vx:Math.max(260,(r.x-qb.x)*1.2),vy:(r.y-qb.y)*1.5-25};gameStats.pass+=Math.max(0,Math.floor((r.x-qb.x)/2));}
+function drawStadium(t){let w=stadium.width=stadium.clientWidth*devicePixelRatio,h=stadium.height=stadium.clientHeight*devicePixelRatio;sctx.imageSmoothingEnabled=false;sctx.clearRect(0,0,w,h);sctx.fillStyle='#101827';sctx.fillRect(0,0,w,h);sctx.fillStyle='#263752';sctx.fillRect(0,h*.12,w,h*.3);for(let i=0;i<70;i++){let x=((i*83-t*.012)%w+w)%w,y=h*.13+(i*37%(h*.27));sctx.fillStyle=i%3?'#e6b94d':'#dbe7f5';sctx.fillRect(x,y,3*devicePixelRatio,3*devicePixelRatio);}sctx.fillStyle='#1d5738';sctx.fillRect(0,h*.43,w,h*.57);for(let x=-100+(t*.018)%100;x<w+100;x+=w*.13){sctx.fillStyle='#287447';sctx.fillRect(x,h*.43,w*.065,h*.57);sctx.strokeStyle='#e7e3c9';sctx.lineWidth=2*devicePixelRatio;sctx.beginPath();sctx.moveTo(x,h*.43);sctx.lineTo(x,h);sctx.stroke();}for(let i=0;i<36;i++){let x=(i*97+t*.025)%w,y=(i*71+t*.05)%(h*.9);sctx.fillStyle=i%2?'#ffd60a':'#2ec4b6';sctx.fillRect(x,y,4*devicePixelRatio,4*devicePixelRatio);}sctx.fillStyle='#fff';sctx.fillRect(w*.08,h*.08,4*devicePixelRatio,h*.15);sctx.fillRect(w*.92,h*.08,4*devicePixelRatio,h*.15);}
+function tick(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;move(dt);if($('titleScreen').classList.contains('active'))drawStadium(t);if($('gameScreen').classList.contains('active'))renderGame();requestAnimationFrame(tick);}
+$('startCareer').onclick=()=>enterCareer();$('quickGame').onclick=()=>beginGame(true);$('soundToggle').onclick=()=>{sound=!sound;$('soundToggle').textContent='SOUND: '+(sound?'ON':'OFF');};$('rosterBtn').onclick=openRoster;$('officeBtn').onclick=openOffice;$('standingsBtn').onclick=openStandings;$('playGame').onclick=()=>beginGame(false);$('pass').onclick=throwBall;$('run').onpointerdown=()=>{touch.run=true;setTimeout(()=>touch.run=false,500);};$('audible').onclick=()=>{if(audibles>0){audibles--;players.filter(p=>p.role==='wr').forEach((p,i)=>p.y=i?390:150);announce('AUDIBLE!');updateHud();}};$('pause').onclick=()=>{if(state!=='play')return;state='paused';modal('GAME PAUSED','<p>Take a breather, coach.</p>','<button class="green" id="resume">RESUME GAME</button><button class="red" id="quitGame">QUIT TO HUB</button>');$('resume').onclick=()=>{$('modal').classList.remove('show');state='play';};$('quitGame').onclick=()=>{$('modal').classList.remove('show');show(quick?'titleScreen':'career');state='menu';};};
+function hold(id,k){let el=$(id);el.onpointerdown=e=>{e.preventDefault();touch[k]=true;};['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>touch[k]=false));}hold('left','left');hold('right','right');document.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.code==='Space')throwBall();});document.addEventListener('keyup',e=>keys[e.key]=false);document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={};});$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show');});updateCareer();updateHud();requestAnimationFrame(tick);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
