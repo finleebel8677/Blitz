@@ -51,7 +51,7 @@ c.addEventListener('pointermove',e=>{if(phase==='run'&&drag){let p=pos(e);let dx
 c.addEventListener('pointerup',()=>{drag=null});
 window.addEventListener('keydown',e=>{if(e.code==='Space')spinMove();if(phase==='run'&&runner){if(['ArrowUp','w'].includes(e.key))runner.vy=-4;if(['ArrowDown','s'].includes(e.key))runner.vy=4;if(['ArrowRight','d'].includes(e.key))runner.vx=5;if(['ArrowLeft','a'].includes(e.key))runner.vx=-3;}});
 document.querySelectorAll('.play').forEach(b=>b.onclick=()=>callPlay(+b.dataset.p));$('startBtn').onclick=begin;$('again').onclick=begin;
-function project(x,y){return{x:480+(y-270)*1.9,y:460-(x-155)*.42};}
+function project(x,y){return{x:480+(y-270)*1.9,y:425-(x-155)*.42};}
 function depthScale(x){return clamp(1.08-(x-155)*.00048,.62,1.08);}
 function field(){
  g.fillStyle='#0b1720';g.fillRect(0,0,W,H);
@@ -69,21 +69,28 @@ function field(){
 function drawRouteLines(){if(phase!=='route')return;let wr=players.filter(p=>p.team===0&&p.pos==='WR');g.save();g.strokeStyle='#ffce62';g.lineWidth=2.5;g.setLineDash([6,6]);wr.forEach(p=>{let a=project(p.x,p.y),b=project(p.dest.x,p.dest.y);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();});g.restore();}
 function player(p){
  let q=project(p.x,p.y),sc=depthScale(p.x);g.save();g.translate(q.x,q.y);g.scale(sc,sc);
- g.fillStyle='#06170f99';g.beginPath();g.ellipse(0,9,14,5,0,0,Math.PI*2);g.fill();
- g.fillStyle='#101820';g.beginPath();g.roundRect(-10,2,7,13,3);g.roundRect(3,2,7,13,3);g.fill();g.fillStyle='#d5dce2';g.fillRect(-11,12,9,3);g.fillRect(2,12,9,3);
- g.fillStyle=p.team?'#e2e4e7':'#d8e0e8';g.beginPath();g.moveTo(-10,-2);g.lineTo(10,-2);g.lineTo(8,8);g.lineTo(3,10);g.lineTo(0,5);g.lineTo(-4,10);g.lineTo(-9,8);g.closePath();g.fill();
- g.fillStyle=p.team?'#9f2528':'#102f59';g.beginPath();g.moveTo(-17,-13);g.quadraticCurveTo(-17,-20,-9,-21);g.lineTo(9,-21);g.quadraticCurveTo(17,-20,17,-13);g.lineTo(13,0);g.quadraticCurveTo(0,7,-13,0);g.closePath();g.fill();
- g.fillStyle=p.team?'#e24c48':'#e9edf2';g.beginPath();g.moveTo(-17,-17);g.quadraticCurveTo(-13,-25,-5,-24);g.lineTo(5,-24);g.quadraticCurveTo(13,-25,17,-17);g.lineTo(11,-11);g.lineTo(-11,-11);g.closePath();g.fill();
- g.fillStyle=p.team?'#fff':'#173b65';g.font='900 10px Arial';g.textAlign='center';g.fillText(String(p.num),0,-7);
- g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.moveTo(-10,-18);g.lineTo(-7,-12);g.moveTo(10,-18);g.lineTo(7,-12);g.stroke();
- g.fillStyle='#b77f5b';g.fillRect(-4,-27,8,7);
- let shell=g.createLinearGradient(-12,-42,12,-24);shell.addColorStop(0,p.team?'#f6f6f0':'#ffe28a');shell.addColorStop(.48,p.team?'#cfd5d8':'#f2bd38');shell.addColorStop(1,p.team?'#7f8991':'#a66b16');
- g.fillStyle=shell;g.beginPath();g.moveTo(-12,-31);g.quadraticCurveTo(-13,-44,0,-47);g.quadraticCurveTo(13,-44,12,-31);g.quadraticCurveTo(9,-23,0,-23);g.quadraticCurveTo(-10,-24,-12,-31);g.fill();
- g.strokeStyle='#ffffffa0';g.lineWidth=2;g.beginPath();g.arc(-1,-36,8,Math.PI*1.08,Math.PI*1.85);g.stroke();
- g.fillStyle=p.team?'#6e777e':'#9c6a17';g.beginPath();g.ellipse(-10,-31,2.5,4,0,0,Math.PI*2);g.fill();
- g.fillStyle=p.team?'#8d2427':'#17365a';g.fillRect(-6,-25,12,3);
- g.strokeStyle=p.team?'#333b42':'#18283a';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-10,-29);g.quadraticCurveTo(0,-25,10,-29);g.moveTo(-8,-27);g.lineTo(-7,-21);g.lineTo(7,-21);g.lineTo(8,-27);g.moveTo(-7,-24);g.lineTo(7,-24);g.stroke();
- if(p.pos==='QB'){g.strokeStyle='#ffd16b';g.lineWidth=2;g.beginPath();g.ellipse(0,-12,22,31,0,0,Math.PI*2);g.stroke();}
+ // Every on-field player is represented by a large, detailed football helmet sprite.
+ g.fillStyle='#06170f99';g.beginPath();g.ellipse(0,9,22,8,0,0,Math.PI*2);g.fill();
+ // Helmet shell: domed rear, tapered nose, layered metallic shading.
+ let base=p.team?'#e9ecee':'#f5c34f',dark=p.team?'#697680':'#986414',mid=p.team?'#b9c2c9':'#e6a92a';
+ let shell=g.createLinearGradient(-23,-30,23,18);shell.addColorStop(0,'#ffffff');shell.addColorStop(.18,base);shell.addColorStop(.58,mid);shell.addColorStop(1,dark);
+ g.fillStyle=shell;g.beginPath();g.moveTo(-20,-5);g.quadraticCurveTo(-26,-29,-7,-39);g.quadraticCurveTo(7,-45,19,-28);g.quadraticCurveTo(25,-17,18,-3);g.lineTo(10,7);g.quadraticCurveTo(-4,13,-16,5);g.closePath();g.fill();
+ g.strokeStyle='#ffffffb8';g.lineWidth=2.5;g.beginPath();g.quadraticCurveTo(-18,-29,-3,-37);g.quadraticCurveTo(6,-41,13,-33);g.stroke();
+ // Team stripe and rear bumper.
+ g.strokeStyle=p.team?'#a52c30':'#173b68';g.lineWidth=4;g.beginPath();g.moveTo(0,-41);g.quadraticCurveTo(3,-23,1,5);g.stroke();
+ g.fillStyle=p.team?'#98272b':'#173b68';g.beginPath();g.roundRect(-12,3,24,6,3);g.fill();
+ // Earhole and side decal.
+ g.fillStyle=dark;g.beginPath();g.ellipse(-17,-9,3.2,5,0,0,Math.PI*2);g.fill();
+ g.fillStyle=p.team?'#c33235':'#fff0b0';g.font='900 8px Arial';g.textAlign='center';g.fillText(String(p.num),-13,-13);
+ // Full facemask cage at the front of every helmet.
+ g.strokeStyle=p.team?'#303a43':'#1c2b3b';g.lineWidth=3;g.lineCap='round';g.beginPath();
+ g.moveTo(-18,-8);g.quadraticCurveTo(0,2,19,-8);
+ g.moveTo(-15,-7);g.lineTo(-13,10);g.lineTo(13,10);g.lineTo(16,-7);
+ g.moveTo(-16,0);g.lineTo(16,0);g.moveTo(-13,7);g.lineTo(13,7);
+ g.moveTo(-7,-1);g.lineTo(-6,9);g.moveTo(7,-1);g.lineTo(6,9);g.stroke();
+ // Chin cup and glossy visor opening.
+ g.fillStyle='#18232e';g.beginPath();g.roundRect(-8,8,16,5,3);g.fill();
+ if(p.pos==='QB'){g.strokeStyle='#ffd16b';g.lineWidth=2.5;g.beginPath();g.ellipse(0,-12,29,31,0,0,Math.PI*2);g.stroke();}
  g.restore();
 }
 function update(dt){
